@@ -1,0 +1,107 @@
+// ============================================================
+//  DevicesScreen — All connected smart devices
+// ============================================================
+
+import { Palette }   from "../theme/palette.slint";
+import { GlassCard, TouchCard } from "../components/glass_card.slint";
+
+component DeviceRow inherits TouchCard {
+    in property <string> device-name;
+    in property <string> device-type;
+    in property <string> room;
+    in property <string> icon;
+    in-out property <bool> device-on;
+    callback toggle(bool);
+
+    height: 76px;
+    card-bg: device-on ? rgba(0,200,255,0.05) : Palette.bg-glass;
+    card-border: device-on ? Palette.border-default : rgba(255,255,255,0.05);
+
+    clicked => { device-on = !device-on; toggle(device-on); }
+
+    HorizontalLayout {
+        padding-top: 16px;
+
+        padding-bottom: 16px;
+
+        padding-left: 20px;
+
+        padding-right: 20px;
+        spacing: 16px;
+        alignment: center;
+
+        Text { text: icon; font-size: 26px; }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 3px;
+            Text {
+                text: device-name;
+                font-size: Palette.font-md;
+                font-weight: 600;
+                color: Palette.text-primary;
+            }
+            Text {
+                text: device-type + " · " + room;
+                font-size: Palette.font-xs;
+                color: Palette.text-muted;
+                letter-spacing: 1px;
+            }
+        }
+
+        // Toggle
+        Rectangle {
+            width: 50px; height: 28px;
+            border-radius: 14px;
+            background: device-on ? rgba(0,200,255,0.2) : rgba(0,0,0,0.4);
+            border-width: 0.8px;
+            border-color: device-on ? Palette.border-bright : Palette.border-default;
+            animate background { duration: Palette.anim-mid; }
+
+            Rectangle {
+                x: device-on ? 24px : 4px;
+                y: 4px;
+                width: 20px; height: 20px;
+                border-radius: 10px;
+                background: device-on ? Palette.cyan : Palette.state-off;
+                animate x, background { duration: Palette.anim-mid; easing: ease-in-out; }
+            }
+        }
+    }
+}
+
+export component DevicesScreen inherits Rectangle {
+    callback toggle-device(string, bool);
+    background: transparent;
+    clip: true;
+
+    Flickable {
+        width: 100%; height: 100%;
+        viewport-height: 1800px;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+
+            Text { text: "DEVICES"; font-size: 28px; font-weight: 700; color: Palette.text-primary; letter-spacing: 4px; }
+
+            Text { text: "LIVING ROOM"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            DeviceRow { icon: "💡"; device-name: "Ceiling Light";   device-type: "Smart Bulb";  room: "Living Room"; device-on: true;  toggle(on) => { root.toggle-device("lr-light", on); } }
+            DeviceRow { icon: "📺"; device-name: "Smart TV";        device-type: "Television";  room: "Living Room"; device-on: true;  toggle(on) => { root.toggle-device("lr-tv", on); } }
+            DeviceRow { icon: "🔊"; device-name: "Speaker";         device-type: "Audio";       room: "Living Room"; device-on: false; toggle(on) => { root.toggle-device("lr-speaker", on); } }
+
+            Text { text: "BEDROOM"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            DeviceRow { icon: "💡"; device-name: "Bedside Lamp";    device-type: "Smart Bulb";  room: "Bedroom"; device-on: false; toggle(on) => { root.toggle-device("bed-light", on); } }
+            DeviceRow { icon: "❄️"; device-name: "Air Conditioner"; device-type: "Climate";     room: "Bedroom"; device-on: false; toggle(on) => { root.toggle-device("bed-ac", on); } }
+
+            Text { text: "KITCHEN"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            DeviceRow { icon: "☕"; device-name: "Coffee Maker";    device-type: "Appliance";   room: "Kitchen"; device-on: true;  toggle(on) => { root.toggle-device("kit-coffee", on); } }
+            DeviceRow { icon: "💡"; device-name: "Under Cabinet";   device-type: "Smart Strip";  room: "Kitchen"; device-on: true;  toggle(on) => { root.toggle-device("kit-light", on); } }
+
+            Text { text: "SECURITY"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            DeviceRow { icon: "🔒"; device-name: "Front Door Lock"; device-type: "Smart Lock";  room: "Entrance"; device-on: true;  toggle(on) => { root.toggle-device("lock-front", on); } }
+            DeviceRow { icon: "📹"; device-name: "Front Camera";    device-type: "IP Camera";   room: "Entrance"; device-on: true;  toggle(on) => { root.toggle-device("cam-front", on); } }
+            DeviceRow { icon: "📹"; device-name: "Backyard Camera"; device-type: "IP Camera";   room: "Outdoor";  device-on: true;  toggle(on) => { root.toggle-device("cam-back", on); } }
+        }
+    }
+}

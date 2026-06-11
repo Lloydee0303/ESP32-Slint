@@ -1,0 +1,144 @@
+// ============================================================
+//  ProfileScreen — User profile, system settings, automations
+// ============================================================
+
+import { Palette }   from "../theme/palette.slint";
+import { GlassCard, TouchCard } from "../components/glass_card.slint";
+
+component SettingRow inherits TouchCard {
+    in property <string> icon;
+    in property <string> label;
+    in property <string> value-text;
+    in-out property <bool> toggled: false;
+    in property <bool>   has-toggle: true;
+
+    height: 64px;
+    clicked => { if has-toggle { toggled = !toggled; } }
+
+    HorizontalLayout {
+        padding-top: 14px;
+
+        padding-bottom: 14px;
+
+        padding-left: 20px;
+
+        padding-right: 20px;
+        spacing: 14px;
+        alignment: center;
+
+        Text { text: icon; font-size: 22px; }
+        Text {
+            text: label;
+            horizontal-stretch: 1;
+            font-size: Palette.font-md;
+            color: Palette.text-secondary;
+        }
+        Text {
+            text: has-toggle ? (toggled ? "ON" : "OFF") : value-text;
+            font-size: Palette.font-sm;
+            font-weight: 600;
+            color: (has-toggle && toggled) ? Palette.text-green : Palette.text-muted;
+        }
+        if has-toggle: Rectangle {
+            width: 44px; height: 24px;
+            border-radius: 12px;
+            background: toggled ? rgba(0,200,255,0.2) : rgba(0,0,0,0.4);
+            border-width: 0.8px;
+            border-color: toggled ? Palette.border-bright : Palette.border-default;
+            animate background { duration: Palette.anim-mid; }
+            Rectangle {
+                x: toggled ? 22px : 4px;
+                y: 4px; width: 16px; height: 16px;
+                border-radius: 8px;
+                background: toggled ? Palette.cyan : Palette.state-off;
+                animate x, background { duration: Palette.anim-mid; easing: ease-in-out; }
+            }
+        }
+    }
+}
+
+export component ProfileScreen inherits Rectangle {
+    background: transparent;
+    clip: true;
+
+    Flickable {
+        width: 100%; height: 100%;
+        viewport-height: 1400px;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 20px;
+
+            Text { text: "PROFILE"; font-size: 28px; font-weight: 700; color: Palette.text-primary; letter-spacing: 4px; }
+
+            // ── User avatar card ─────────────────────────────
+            GlassCard {
+                height: 130px;
+                HorizontalLayout {
+                    padding: 24px;
+                    spacing: 20px;
+                    alignment: center;
+
+                    // Avatar circle
+                    Rectangle {
+                        width: 72px; height: 72px;
+                        border-radius: 36px;
+                        background: rgba(0,120,255,0.18);
+                        border-width: 1.5px;
+                        border-color: Palette.border-bright;
+                        Text {
+                            text: "JD";
+                            font-size: 22px;
+                            font-weight: 700;
+                            color: Palette.cyan;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 4px;
+                        Text { text: "Juan dela Cruz";  font-size: 20px; font-weight: 600; color: Palette.text-primary; }
+                        Text { text: "Admin · Home Nexus v1.0"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 1px; }
+                        Text { text: "ESP32-P4 · 10.1 in · 800×1280"; font-size: Palette.font-xs; color: Palette.cyan-dim; letter-spacing: 1px; }
+                    }
+                }
+            }
+
+            Text { text: "SYSTEM"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            SettingRow { icon: "🌙"; label: "Night Mode";        toggled: false; }
+            SettingRow { icon: "🔔"; label: "Notifications";     toggled: true; }
+            SettingRow { icon: "🛡️"; label: "Arm Security";      toggled: false; }
+            SettingRow { icon: "☀️"; label: "Auto Brightness";   toggled: true; }
+
+            Text { text: "AUTOMATIONS"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            SettingRow { icon: "🌅"; label: "Morning Routine";   toggled: true; }
+            SettingRow { icon: "🚪"; label: "Away Mode Auto";    toggled: false; }
+            SettingRow { icon: "⚡"; label: "Energy Saver";      toggled: true; }
+
+            Text { text: "CONNECTIVITY"; font-size: Palette.font-xs; color: Palette.text-muted; letter-spacing: 3px; }
+            SettingRow { icon: "📡"; label: "Wi-Fi";             has-toggle: false; value-text: "HomeNet_5G"; }
+            SettingRow { icon: "🔵"; label: "Bluetooth";         toggled: true; }
+            SettingRow { icon: "🌐"; label: "Remote Access";     toggled: true; }
+
+            // ── Firmware version ─────────────────────────────
+            GlassCard {
+                height: 64px;
+                card-border: rgba(0,229,160,0.2);
+                HorizontalLayout {
+                    padding-top: 16px;
+
+                    padding-bottom: 16px;
+
+                    padding-left: 20px;
+
+                    padding-right: 20px;
+                    alignment: space-between;
+                    Text { text: "Firmware"; font-size: Palette.font-sm; color: Palette.text-secondary; }
+                    Text { text: "v1.0.0 · UP TO DATE ✓"; font-size: Palette.font-sm; color: Palette.text-green; font-weight: 600; }
+                }
+            }
+        }
+    }
+}

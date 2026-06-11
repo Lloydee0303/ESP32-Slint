@@ -1,0 +1,34 @@
+# Build files
+build/
+*.o
+*.a
+*.so
+*.out
+
+# IDE
+.clangd
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# ESP-IDF
+sdkconfig.old
+sdkconfig.bak
+.DS_Store
+
+# Dependencies
+managed_components/
+
+# OS
+Thumbs.db
+.DS_Store

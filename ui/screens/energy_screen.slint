@@ -1,0 +1,229 @@
+// ============================================================
+//  EnergyScreen — Detailed Energy Dashboard
+//  Shows daily kWh, cost, solar production, device breakdown
+// ============================================================
+
+import { Palette } from "../theme/palette.slint";
+import { GlassCard, TouchCard, StatBadge } from "../components/glass_card.slint";
+
+component RingChart inherits Rectangle {
+    // Simulated with concentric arcs via rectangles
+    width: 180px; height: 180px;
+
+    // Outer ring background
+    Rectangle {
+        x: 10px; y: 10px;
+        width: 160px; height: 160px;
+        border-radius: 80px;
+        border-width: 14px;
+        border-color: rgba(0,200,255,0.12);
+        background: transparent;
+    }
+    // Filled arc (approximated as partial overlay)
+    Rectangle {
+        x: 10px; y: 10px;
+        width: 160px; height: 160px;
+        border-radius: 80px;
+        border-width: 14px;
+        border-color: Palette.cyan;
+        background: transparent;
+        // In a full Slint build, use a Path element for a real arc
+        opacity: 0.9;
+        clip: true;
+        Rectangle {
+            x: 0px; y: 0px;
+            width: 50%;     // covers ~180° = 70%
+            height: 100%;
+            background: rgba(6,8,16,1);
+        }
+    }
+    // Center text
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+        Text {
+            text: "4.2";
+            font-size: 32px;
+            font-weight: 200;
+            color: Palette.text-primary;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "kWh";
+            font-size: Palette.font-xs;
+            color: Palette.text-muted;
+            letter-spacing: 2px;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component DeviceUsageRow inherits Rectangle {
+    in property <string> device-name;
+    in property <float>  pct;            // 0.0–1.0
+    in property <string> kwh-text;
+    in property <color>  bar-color: Palette.cyan;
+
+    height: 52px;
+    background: transparent;
+
+    VerticalLayout {
+        spacing: 6px;
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: device-name;
+                font-size: Palette.font-sm;
+                color: Palette.text-secondary;
+            }
+            Text {
+                text: kwh-text;
+                font-size: Palette.font-sm;
+                font-weight: 600;
+                color: bar-color;
+            }
+        }
+        // Progress bar track
+        Rectangle {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.06);
+            // Filled portion
+            Rectangle {
+                x: 0px; y: 0px;
+                width: parent.width * pct;
+                height: 6px;
+                border-radius: 3px;
+                background: @linear-gradient(90deg, bar-color, rgba(0,200,200,0.4));
+            }
+        }
+    }
+}
+
+export component EnergyScreen inherits Rectangle {
+    background: transparent;
+    clip: true;
+
+    Flickable {
+        width: 100%; height: 100%;
+        viewport-height: 1600px;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 20px;
+
+            Text {
+                text: "ENERGY";
+                font-size: 28px;
+                font-weight: 700;
+                color: Palette.text-primary;
+                letter-spacing: 4px;
+            }
+
+            // ── Top stat row ──────────────────────────────────
+            HorizontalLayout {
+                spacing: 12px;
+                StatBadge { horizontal-stretch: 1; label: "TODAY"; value: "4.2 kWh"; value-color: Palette.cyan; }
+                StatBadge { horizontal-stretch: 1; label: "COST"; value: "₱32.60"; value-color: Palette.text-green; }
+                StatBadge { horizontal-stretch: 1; label: "SOLAR"; value: "1.8 kWh"; value-color: Palette.warm-amber; }
+                StatBadge { horizontal-stretch: 1; label: "SAVED"; value: "₱14.00"; value-color: Palette.teal; }
+            }
+
+            // ── Ring + daily breakdown ─────────────────────────
+            GlassCard {
+                height: 220px;
+                HorizontalLayout {
+                    padding: 24px;
+                    spacing: 20px;
+                    alignment: center;
+
+                    RingChart {}
+
+                    VerticalLayout {
+                        spacing: 14px;
+                        alignment: center;
+                        Text {
+                            text: "BREAKDOWN";
+                            font-size: Palette.font-xs;
+                            color: Palette.text-muted;
+                            letter-spacing: 3px;
+                        }
+                        DeviceUsageRow { device-name: "Air Con";   pct: 0.45; kwh-text: "1.89 kWh"; bar-color: Palette.cyan;       }
+                        DeviceUsageRow { device-name: "Lighting";  pct: 0.22; kwh-text: "0.92 kWh"; bar-color: Palette.warm-amber;  }
+                        DeviceUsageRow { device-name: "Appliances";pct: 0.18; kwh-text: "0.76 kWh"; bar-color: Palette.teal;        }
+                        DeviceUsageRow { device-name: "Other";     pct: 0.15; kwh-text: "0.63 kWh"; bar-color: Palette.text-muted;  }
+                    }
+                }
+            }
+
+            // ── Weekly trend bars ─────────────────────────────
+            Text {
+                text: "WEEKLY TREND";
+                font-size: Palette.font-xs;
+                color: Palette.text-muted;
+                letter-spacing: 3px;
+            }
+
+            GlassCard {
+                height: 160px;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        alignment: space-between;
+                        spacing: 8px;
+
+                        // Mon–Sun bars
+                        for day-data in [
+                            {h: 110, d: "Mon"},
+                            {h: 140, d: "Tue"},
+                            {h: 90,  d: "Wed"},
+                            {h: 160, d: "Thu"},
+                            {h: 130, d: "Fri"},
+                            {h: 75,  d: "Sat"},
+                            {h: 105, d: "Sun"},
+                        ]:
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 6px;
+                            alignment: end;
+                            Rectangle {
+                                height: day-data.h * 0.6px;   // scaled
+                                background: @linear-gradient(180deg,
+                                    rgba(0,200,255,0.6),
+                                    rgba(0,200,130,0.35));
+                                border-radius: 4px;
+                                border-width: 0.5px;
+                                border-color: rgba(0,200,200,0.3);
+                            }
+                            Text {
+                                text: day-data.d;
+                                font-size: 9px;
+                                color: Palette.text-muted;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── Tips ──────────────────────────────────────────
+            GlassCard {
+                height: 110px;
+                card-border: rgba(255,170,48,0.25);
+                card-bg: rgba(255,100,0,0.05);
+                VerticalLayout {
+                    padding: 18px;
+                    spacing: 6px;
+                    Text { text: "⚡ TIP"; font-size: Palette.font-xs; color: Palette.warm-amber; letter-spacing: 3px; }
+                    Text {
+                        text: "Your A/C accounts for 45% of daily use. Set to 26°C to save up to ₱8 per day.";
+                        font-size: Palette.font-sm;
+                        color: Palette.text-secondary;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}

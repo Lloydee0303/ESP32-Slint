@@ -1,0 +1,73 @@
+// ============================================================
+//  HOME NEXUS — Design Token Palette
+//  All colors, typography sizes, and spacing in one place.
+//  Import this into every component.
+// ============================================================
+
+export global Palette {
+    // ── Background Hierarchy ────────────────────────────────
+    out property <color> bg-deep:        #060810;   // root window
+    out property <color> bg-surface:     #0d1020;   // cards/panels
+    out property <color> bg-glass:       rgba(255,255,255, 0.035);
+    out property <color> bg-glass-hover: rgba(255,255,255, 0.065);
+    out property <color> bg-glass-active:rgba(0, 160, 255, 0.10);
+
+    // ── Border & Divider ────────────────────────────────────
+    out property <color> border-default: rgba(0, 200, 255, 0.16);
+    out property <color> border-bright:  rgba(0, 200, 255, 0.40);
+    out property <color> border-green:   rgba(0, 200, 130, 0.25);
+    out property <color> border-divider: rgba(255, 255, 255, 0.06);
+
+    // ── Primary Neon Palette ────────────────────────────────
+    out property <color> cyan:        #00c8ff;
+    out property <color> cyan-dim:    rgba(0, 200, 255, 0.55);
+    out property <color> cyan-ghost:  rgba(0, 200, 255, 0.18);
+    out property <color> teal:        #00e5a0;
+    out property <color> teal-dim:    rgba(0, 229, 160, 0.55);
+    out property <color> blue-mid:    #0055cc;
+    out property <color> purple-glow: rgba(120, 60, 255, 0.35);
+    out property <color> warm-amber:  #ffaa30;
+
+    // ── Text Hierarchy ──────────────────────────────────────
+    out property <color> text-primary:    #e8f4ff;
+    out property <color> text-secondary:  rgba(160, 210, 240, 0.75);
+    out property <color> text-muted:      rgba(120, 170, 200, 0.45);
+    out property <color> text-accent:     #00c8ff;
+    out property <color> text-green:      #00e5a0;
+    out property <color> text-warn:       #ffaa30;
+
+    // ── State Colors ────────────────────────────────────────
+    out property <color> state-on:   #00c8ff;
+    out property <color> state-off:  rgba(100, 140, 180, 0.35);
+    out property <color> state-good: #00e5a0;
+    out property <color> state-warn: #ffaa30;
+    out property <color> state-err:  #ff4466;
+
+    // ── Typography Scale (px) ───────────────────────────────
+    //  Used as font-size values in components
+    out property <length> font-xs:   10px;
+    out property <length> font-sm:   12px;
+    out property <length> font-md:   16px;
+    out property <length> font-lg:   22px;
+    out property <length> font-xl:   32px;
+    out property <length> font-2xl:  48px;
+    out property <length> font-3xl:  72px;
+
+    // ── Spacing ─────────────────────────────────────────────
+    out property <length> space-xs:  6px;
+    out property <length> space-sm:  12px;
+    out property <length> space-md:  20px;
+    out property <length> space-lg:  32px;
+    out property <length> space-xl:  48px;
+
+    // ── Border Radius ───────────────────────────────────────
+    out property <length> radius-sm:  8px;
+    out property <length> radius-md: 16px;
+    out property <length> radius-lg: 24px;
+    out property <length> radius-xl: 36px;
+
+    // ── Animation Durations ─────────────────────────────────
+    out property <duration> anim-fast:   180ms;
+    out property <duration> anim-mid:    300ms;
+    out property <duration> anim-slow:   500ms;
+}

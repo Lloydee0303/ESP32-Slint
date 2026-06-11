@@ -1,0 +1,97 @@
+// ============================================================
+//  GlassCard — Reusable Glassmorphism Card
+//  The foundational building block for all panels in the UI.
+//  Accepts child content via @children.
+// ============================================================
+
+import { Palette } from "../theme/palette.slint";
+
+export component GlassCard inherits Rectangle {
+    // ── Customisation properties ──
+    in property <color>  card-border:  Palette.border-default;
+    in property <color>  card-bg:      Palette.bg-glass;
+    in property <length> corner:       Palette.radius-md;
+    in property <bool>   glow-top:     true;
+    in property <bool>   interactive:  false;
+
+    // ── State ──
+    in-out property <bool> pressed: false;
+
+    // ── Geometry ──
+    border-radius: corner;
+    background:    card-bg;
+    border-width:  0.8px;
+    border-color:  card-border;
+
+    // ── Scale feedback on touch ──
+    animate opacity, border-color {
+        duration: Palette.anim-fast;
+        easing: ease-out;
+    }
+
+    // ── Top edge shimmer line ──
+    if glow-top: Rectangle {
+        x: 20px; y: 0px;
+        width: parent.width - 40px;
+        height: 1px;
+        background: @linear-gradient(90deg,
+            transparent 0%,
+            Palette.border-bright 50%,
+            transparent 100%);
+        opacity: 0.6;
+    }
+
+    // ── Content slot ──
+    @children
+}
+
+// ── Touchable variant ───────────────────────────────────────
+export component TouchCard inherits GlassCard {
+    in property <color> active-bg: Palette.bg-glass-active;
+    in property <color> active-border: Palette.border-bright;
+
+    callback clicked();
+
+    states [
+        pressed when ta.pressed: {
+            background: active-bg;
+            border-color: active-border;
+            opacity: 0.85;
+        }
+    ]
+
+    ta := TouchArea {
+        width: 100%; height: 100%;
+        clicked => { root.clicked(); }
+    }
+}
+
+// ── Stat display sub-component ──────────────────────────────
+export component StatBadge inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <color>  value-color: Palette.text-green;
+
+    width: 120px; height: 52px;
+    background: rgba(0,0,0,0.25);
+    border-radius: Palette.radius-sm;
+    border-width: 0.5px;
+    border-color: Palette.border-divider;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+        Text {
+            text: root.label;
+            font-size: Palette.font-xs;
+            color: Palette.text-muted;
+            letter-spacing: 1.5px;
+        }
+        Text {
+            text: root.value;
+            font-size: Palette.font-md;
+            font-weight: 600;
+            color: root.value-color;
+        }
+    }
+}

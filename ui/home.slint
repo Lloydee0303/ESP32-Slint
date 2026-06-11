@@ -1,0 +1,107 @@
+// ============================================================
+//  HOME NEXUS — Automotive Home Assistant UI
+//  Target: ESP32-P4 · 10.1" · 800×1280 · Capacitive Touch
+//  Style: Glassmorphism · Futuristic · Dark Neon
+//  Framework: Slint 1.5+
+// ============================================================
+
+import { HomeScreen }     from "screens/home_screen.slint";
+import { EnergyScreen }   from "screens/energy_screen.slint";
+import { DevicesScreen }  from "screens/devices_screen.slint";
+import { ProfileScreen }  from "screens/profile_screen.slint";
+import { BottomNav }      from "components/bottom_nav.slint";
+import { StatusBar }      from "components/status_bar.slint";
+import { Palette }        from "theme/palette.slint";
+
+// ── Root Application Window ──────────────────────────────────
+export component AppWindow inherits Window {
+    title: "Home Nexus";
+    width: 800px;
+    height: 1280px;
+    background: Palette.bg-deep;
+    no-frame: true;
+
+    // ── Exposed callbacks / properties ──
+    in-out property <int>  active-tab: 0;
+    in-out property <string> current-time: "00:00";
+    in-out property <string> greeting: "Good Evening";
+    in-out property <float>  indoor-temp: 24.0;
+    in-out property <float>  outdoor-temp: 28.0;
+    in-out property <float>  humidity: 75.0;
+    in-out property <bool>   wifi-connected: true;
+    in-out property <bool>   system-armed: false;
+
+    callback tab-changed(int);
+    callback toggle-device(string, bool);
+    callback arm-system(bool);
+
+    // ── Animated radial background ──
+    Rectangle {
+        x: -120px; y: -120px;
+        width: 500px; height: 500px;
+        border-radius: 250px;
+        background: @radial-gradient(circle,
+            rgba(0, 100, 255, 0.12) 0%,
+            rgba(0,   0,   0,  0.0) 70%);
+        animate opacity { duration: 3000ms; easing: ease-in-out; iteration-count: -1; }
+    }
+
+    Rectangle {
+        x: 500px; y: 900px;
+        width: 420px; height: 420px;
+        border-radius: 210px;
+        background: @radial-gradient(circle,
+            rgba(0, 200, 140, 0.10) 0%,
+            rgba(0,   0,   0,  0.0) 70%);
+    }
+
+    // ── Status bar ──
+    StatusBar {
+        y: 0px;
+        width: 800px;
+        height: 56px;
+        current-time: root.current-time;
+        greeting: root.greeting;
+        wifi: root.wifi-connected;
+        armed: root.system-armed;
+    }
+
+    // ── Page switcher ──
+    if root.active-tab == 0: HomeScreen {
+        y: 56px;
+        width: 800px;
+        height: 1160px;
+        indoor-temp: root.indoor-temp;
+        outdoor-temp: root.outdoor-temp;
+        humidity: root.humidity;
+        toggle-device(id, state) => { root.toggle-device(id, state); }
+    }
+    if root.active-tab == 1: EnergyScreen {
+        y: 56px;
+        width: 800px;
+        height: 1160px;
+    }
+    if root.active-tab == 2: DevicesScreen {
+        y: 56px;
+        width: 800px;
+        height: 1160px;
+        toggle-device(id, state) => { root.toggle-device(id, state); }
+    }
+    if root.active-tab == 3: ProfileScreen {
+        y: 56px;
+        width: 800px;
+        height: 1160px;
+    }
+
+    // ── Bottom navigation ──
+    BottomNav {
+        y: 1200px;
+        width: 800px;
+        height: 80px;
+        active-tab: root.active-tab;
+        tab-changed(idx) => {
+            root.active-tab = idx;
+            root.tab-changed(idx);
+        }
+    }
+}

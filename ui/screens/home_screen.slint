@@ -1,0 +1,421 @@
+// ============================================================
+//  HomeScreen — Main Dashboard
+//  Layout: Weather hero → Room grid → Quick controls →
+//           Energy sparkline → Scene shortcuts
+// ============================================================
+
+import { Palette }   from "../theme/palette.slint";
+import { GlassCard, TouchCard } from "../components/glass_card.slint";
+
+// ── Room tile ───────────────────────────────────────────────
+component RoomTile inherits TouchCard {
+    in property <string> room-name;
+    in property <string> device-count;
+    in property <string> room-icon;
+    in-out property <bool> room-on;
+
+    callback toggle(bool);
+
+    corner: Palette.radius-md;
+    card-bg: room-on ? Palette.bg-glass-active : Palette.bg-glass;
+    card-border: room-on ? Palette.border-bright : Palette.border-default;
+
+    clicked => {
+        room-on = !room-on;
+        toggle(room-on);
+    }
+
+    animate card-bg, card-border { duration: Palette.anim-mid; }
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            alignment: space-between;
+            Text { text: room-icon; font-size: 28px; }
+
+            // Toggle pill
+            Rectangle {
+                width: 44px; height: 24px;
+                border-radius: 12px;
+                background: room-on ? Palette.cyan-ghost : rgba(0,0,0,0.35);
+                border-width: 0.8px;
+                border-color: room-on ? Palette.border-bright : Palette.border-default;
+                animate background { duration: Palette.anim-mid; }
+
+                Rectangle {
+                    x: room-on ? 22px : 4px;
+                    y: 4px;
+                    width: 16px; height: 16px;
+                    border-radius: 8px;
+                    background: room-on ? Palette.cyan : Palette.state-off;
+                    animate x, background { duration: Palette.anim-mid; easing: ease-in-out; }
+                }
+            }
+        }
+
+        VerticalLayout {
+            spacing: 3px;
+            Text {
+                text: room-name;
+                font-size: Palette.font-md;
+                font-weight: 600;
+                color: Palette.text-primary;
+            }
+            Text {
+                text: room-on ? (device-count + " ACTIVE") : (device-count + " IDLE");
+                font-size: Palette.font-xs;
+                color: room-on ? Palette.cyan-dim : Palette.text-muted;
+                letter-spacing: 1.5px;
+            }
+        }
+    }
+}
+
+// ── Quick control button ─────────────────────────────────────
+component ControlBtn inherits TouchCard {
+    in property <string> icon;
+    in property <string> value-text;
+    in property <string> label;
+    in-out property <bool> btn-on;
+
+    callback toggle(bool);
+
+    card-bg: btn-on ? Palette.bg-glass-active : Palette.bg-glass;
+    card-border: btn-on ? Palette.border-bright : Palette.border-default;
+    corner: Palette.radius-md;
+
+    clicked => { btn-on = !btn-on; toggle(btn-on); }
+
+    VerticalLayout {
+        padding-top: 18px;
+
+        padding-bottom: 18px;
+
+        padding-left: 14px;
+
+        padding-right: 14px;
+        spacing: 8px;
+        alignment: center;
+
+        Text { text: icon; font-size: 26px; horizontal-alignment: center; }
+        Text {
+            text: value-text;
+            font-size: Palette.font-sm;
+            font-weight: 600;
+            color: btn-on ? Palette.text-green : Palette.text-muted;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: label;
+            font-size: Palette.font-xs;
+            color: Palette.text-muted;
+            letter-spacing: 2px;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// ── Energy bar sparkline ─────────────────────────────────────
+component EnergyBar inherits Rectangle {
+    in property <float> pct;   // 0.0–1.0
+    in property <string> hour;
+
+    width: 36px;
+    VerticalLayout {
+        alignment: end;
+        spacing: 3px;
+        Rectangle {
+            height: 80px * pct;
+            background: @linear-gradient(180deg,
+                rgba(0, 200, 255, 0.55),
+                rgba(0, 200, 130, 0.40));
+            border-radius: 4px;
+            border-width: 0.5px;
+            border-color: rgba(0,200,200,0.3);
+        }
+        Text {
+            text: hour;
+            font-size: 9px;
+            color: Palette.text-muted;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// ── Scene shortcut pill ──────────────────────────────────────
+component ScenePill inherits TouchCard {
+    in property <string> icon;
+    in property <string> name;
+    in-out property <bool> scene-on;
+    callback activate();
+
+    corner: Palette.radius-xl;
+    card-bg: scene-on ? rgba(0,200,100,0.12) : Palette.bg-glass;
+    card-border: scene-on ? Palette.border-green : Palette.border-default;
+
+    clicked => { root.activate(); }
+
+    HorizontalLayout {
+        padding-left: 18px; padding-right: 18px;
+        padding-top: 12px;  padding-bottom: 12px;
+        spacing: 10px;
+        alignment: center;
+        Text { text: icon; font-size: 18px; }
+        Text {
+            text: name;
+            font-size: Palette.font-sm;
+            font-weight: 600;
+            color: scene-on ? Palette.text-green : Palette.text-secondary;
+        }
+    }
+}
+
+// ── Main HomeScreen export ───────────────────────────────────
+export component HomeScreen inherits Rectangle {
+    in property <float> indoor-temp;
+    in property <float> outdoor-temp;
+    in property <float> humidity;
+    callback toggle-device(string, bool);
+
+    background: transparent;
+    clip: true;
+
+    // Full scrollable area
+    Flickable {
+        width: 100%; height: 100%;
+        viewport-height: 1800px;  // expand as needed
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 20px;
+
+            // ── HERO — Weather card ──────────────────────────
+            GlassCard {
+                height: 180px;
+                card-bg: rgba(0, 50, 140, 0.09);
+                card-border: rgba(0,150,255,0.28);
+
+                HorizontalLayout {
+                    padding-top: 24px;
+
+                    padding-bottom: 24px;
+
+                    padding-left: 28px;
+
+                    padding-right: 28px;
+                    spacing: 0px;
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        alignment: center;
+
+                        HorizontalLayout {
+                            spacing: 4px;
+                            alignment: start;
+                            Text {
+                                text: outdoor-temp;
+                                font-size: Palette.font-3xl;
+                                font-weight: 200;
+                                color: #c8eeff;
+                            }
+                            Text {
+                                text: "°C";
+                                font-size: Palette.font-xl;
+                                color: Palette.cyan-dim;
+                                font-weight: 300;
+                            }
+                        }
+                        Text {
+                            text: "PARTLY CLOUDY · CEBU";
+                            font-size: Palette.font-xs;
+                            color: Palette.text-muted;
+                            letter-spacing: 2.5px;
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 10px;
+
+                        Text { text: "⛅"; font-size: 48px; horizontal-alignment: right; }
+
+                        HorizontalLayout {
+                            spacing: 18px;
+                            Text {
+                                text: "💧 " + humidity + "%";
+                                font-size: Palette.font-xs;
+                                color: Palette.text-secondary;
+                            }
+                            Text {
+                                text: "🌡 IN: " + indoor-temp + "°";
+                                font-size: Palette.font-xs;
+                                color: Palette.text-secondary;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── SECTION LABEL ────────────────────────────────
+            Text {
+                text: "ROOMS";
+                font-size: Palette.font-xs;
+                color: Palette.text-muted;
+                letter-spacing: 3px;
+            }
+
+            // ── ROOM GRID (2×2) ───────────────────────────────
+            GridLayout {
+                spacing: 14px;
+                Row {
+                    RoomTile {
+                        room-name: "Living Room";
+                        device-count: "4 DEVICES";
+                        room-icon: "🛋️";
+                        room-on: true;
+                        toggle(on) => { root.toggle-device("living-room", on); }
+                    }
+                    RoomTile {
+                        room-name: "Bedroom";
+                        device-count: "2 DEVICES";
+                        room-icon: "🛏️";
+                        room-on: false;
+                        toggle(on) => { root.toggle-device("bedroom", on); }
+                    }
+                }
+                Row {
+                    RoomTile {
+                        room-name: "Kitchen";
+                        device-count: "3 DEVICES";
+                        room-icon: "🍳";
+                        room-on: true;
+                        toggle(on) => { root.toggle-device("kitchen", on); }
+                    }
+                    RoomTile {
+                        room-name: "Bathroom";
+                        device-count: "1 DEVICE";
+                        room-icon: "🚿";
+                        room-on: false;
+                        toggle(on) => { root.toggle-device("bathroom", on); }
+                    }
+                }
+            }
+
+            // ── SECTION LABEL ────────────────────────────────
+            Text {
+                text: "QUICK CONTROLS";
+                font-size: Palette.font-xs;
+                color: Palette.text-muted;
+                letter-spacing: 3px;
+            }
+
+            // ── CONTROLS ROW (4 buttons) ──────────────────────
+            HorizontalLayout {
+                spacing: 12px;
+                ControlBtn {
+                    horizontal-stretch: 1;
+                    icon: "💡"; value-text: "ON"; label: "LIGHTS";
+                    btn-on: true;
+                    toggle(on) => { root.toggle-device("lights", on); }
+                }
+                ControlBtn {
+                    horizontal-stretch: 1;
+                    icon: "❄️"; value-text: "23°"; label: "A/C";
+                    btn-on: false;
+                    toggle(on) => { root.toggle-device("ac", on); }
+                }
+                ControlBtn {
+                    horizontal-stretch: 1;
+                    icon: "🔒"; value-text: "LOCK"; label: "DOOR";
+                    btn-on: true;
+                    toggle(on) => { root.toggle-device("door", on); }
+                }
+                ControlBtn {
+                    horizontal-stretch: 1;
+                    icon: "📹"; value-text: "2 CAM"; label: "CAMS";
+                    btn-on: false;
+                    toggle(on) => { root.toggle-device("cameras", on); }
+                }
+            }
+
+            // ── SECTION LABEL ────────────────────────────────
+            Text {
+                text: "ENERGY TODAY";
+                font-size: Palette.font-xs;
+                color: Palette.text-muted;
+                letter-spacing: 3px;
+            }
+
+            // ── ENERGY SPARKLINE ─────────────────────────────
+            GlassCard {
+                height: 140px;
+                card-bg: rgba(0, 60, 40, 0.08);
+                card-border: Palette.border-green;
+
+                VerticalLayout {
+                    padding-top: 18px;
+
+                    padding-bottom: 18px;
+
+                    padding-left: 22px;
+
+                    padding-right: 22px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Text {
+                            text: "CONSUMPTION";
+                            font-size: Palette.font-xs;
+                            color: Palette.teal-dim;
+                            letter-spacing: 2px;
+                        }
+                        Text {
+                            text: "4.2 kWh";
+                            font-size: Palette.font-md;
+                            font-weight: 600;
+                            color: Palette.text-green;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: end;
+                        EnergyBar { pct: 0.55; hour: "9"; }
+                        EnergyBar { pct: 0.70; hour: "10"; }
+                        EnergyBar { pct: 0.40; hour: "11"; }
+                        EnergyBar { pct: 0.85; hour: "12"; }
+                        EnergyBar { pct: 0.60; hour: "13"; }
+                        EnergyBar { pct: 0.75; hour: "14"; }
+                        EnergyBar { pct: 0.35; hour: "15"; }
+                        EnergyBar { pct: 0.80; hour: "16"; }
+                        EnergyBar { pct: 0.90; hour: "17"; }
+                        EnergyBar { pct: 0.50; hour: "18"; }
+                        EnergyBar { pct: 0.65; hour: "19"; }
+                        EnergyBar { pct: 0.45; hour: "20"; }
+                    }
+                }
+            }
+
+            // ── SECTION LABEL ────────────────────────────────
+            Text {
+                text: "SCENES";
+                font-size: Palette.font-xs;
+                color: Palette.text-muted;
+                letter-spacing: 3px;
+            }
+
+            // ── SCENE PILLS ──────────────────────────────────
+            HorizontalLayout {
+                spacing: 10px;
+                ScenePill { icon: "🌙"; name: "Night"; scene-on: false; }
+                ScenePill { icon: "🌅"; name: "Morning"; scene-on: false; }
+                ScenePill { icon: "🎬"; name: "Cinema"; scene-on: true; }
+                ScenePill { icon: "🚪"; name: "Away"; scene-on: false; }
+            }
+        }
+    }
+}
